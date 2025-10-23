@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:sdc="http://www.mulesoft.org/schema/mule/sdc" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/sdc http://www.mulesoft.org/schema/mule/sdc/current/mule-sdc.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="2cfce225-e933-4990-bfea-d839097c6c77" >
+		<http:listener-connection host="0.0.0.0" port="8081"/>
+	</http:listener-config>
+	<flow name="test-apiFlow" doc:id="80a05fcf-b1b8-45fc-935d-d41096b9c879" >
+		<http:listener doc:name="Listener" doc:id="5fbdcfa3-1458-4445-8afc-46e80f3e442d" config-ref="HTTP_Listener_config" path="/test" allowedMethods="GET, POST">
+
+		</http:listener>
+		<logger level="INFO" doc:name="Logger" doc:id="17acc049-2eb6-42e0-a551-a34f09db5f4f" message="#[payload]"/>
+		<ee:transform doc:name="Transform Message" doc:id="d930250c-e4e6-4fe4-9b10-8529aad54a44" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  message: "Hello " ++ (attributes.remoteAddress as String),
+  method: attributes.method,
+  path: attributes.requestPath,
+  payload: payload.message
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="test-apiFlow1" doc:id="f30c2404-0de2-4c09-8f2a-53f040f92eb7" >
+		<http:listener doc:name="Listener" doc:id="a7c1e493-44ed-48e4-83b5-f50bf8734aad" config-ref="HTTP_Listener_config" path="/test-get" allowedMethods="GET"/>
+		<logger level="INFO" doc:name="Logger" doc:id="1a94a174-8fa7-4d58-b921-1ac01688f12a" message="#[attributes.queryParams.tel]"/>
+		<ee:transform doc:name="Transform Message" doc:id="9251d35c-7f8f-4b78-b12c-1ce0158ff5a1" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"tel": attributes.queryParams.tel
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>
